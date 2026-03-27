@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Nefrológico de Alta Especialidad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .nav-item.active {
+            background-color: #f8fafc;
+            color: #0284c7;
+            border-left: 5px solid #0284c7;
+            font-weight: 800;
+            box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .case-card {
+            background: linear-gradient(145deg, #0369a1 0%, #075985 100%);
+        }
+        .diff-detail {
+            font-size: 0.75rem;
+            color: #475569;
+            margin-top: 0.5rem;
+            line-height: 1.5;
+        }
+        .timing-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .pearl-card {
+            background-color: #fffbeb;
+            border: 1px solid #fef3c7;
+        }
+        b { color: #1e293b; }
+        .logo-container img {
+            max-width: 120px;
+            border-radius: 8px;
+            margin-top: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden antialiased">
+
+    <!-- Chosen Palette: Slate & Sky Clinical -->
+    <!-- Application Structure Plan: Navigation-driven handbook with high information density. 
+         Sidebar: Pathology selector + Logo. 
+         Main: Clinical context, pathophysiology, exams, management, and justified differentials. 
+         Initial State: IRA. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-80 bg-white border-r border-slate-200 flex flex-col hidden lg:flex h-full z-10 shadow-xl">
+        <div class="p-8 border-b border-slate-100">
+            <h1 class="text-xl font-black text-slate-900 tracking-tighter uppercase leading-none">Manual <br><span class="text-sky-600">Nefrológico</span></h1>
+            <div class="logo-container">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStiAe_9dxXyfv2iAxKCDWZdxOd3_oKj3mE1A&s" alt="Logo Nefrología" onerror="this.style.display='none'">
+            </div>
+            <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-4">Unidad de Cuidados Especializados</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-1" id="nav-menu"></nav>
+    </aside>
+
+    <!-- Mobile Header -->
+    <div class="lg:hidden fixed top-0 w-full bg-white z-20 border-b border-slate-200 px-4 py-3 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStiAe_9dxXyfv2iAxKCDWZdxOd3_oKj3mE1A&s" class="h-8 w-8 rounded" alt="Logo">
+             <span class="font-black text-slate-900 uppercase text-xs tracking-tighter">Nefro Pro</span>
+        </div>
+        <select id="mobile-nav" class="bg-slate-50 border border-slate-300 text-xs rounded-lg p-2 outline-none font-bold"></select>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto h-full pt-16 lg:pt-0">
+        <div class="max-w-7xl mx-auto p-6 lg:p-12">
+            
+            <header class="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div class="flex-1">
+                    <div id="timing-container" class="mb-3"></div>
+                    <h2 id="view-title" class="text-5xl font-black text-slate-900 tracking-tighter uppercase leading-none"></h2>
+                    <div class="h-1.5 w-32 bg-sky-500 mt-5 rounded-full"></div>
+                </div>
+            </header>
+
+            <div id="content-grid" class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                
+                <div class="xl:col-span-2 space-y-8">
+                    
+                    <!-- Clinical Module (Highly Detailed) -->
+                    <section class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+                        <div class="flex items-center mb-8">
+                            <span class="text-2xl mr-4 p-3 bg-sky-50 rounded-2xl">🩺</span>
+                            <h3 class="text-xl font-extrabold text-slate-800 uppercase tracking-tighter">Clínica y Fenotipado Semiológico</h3>
+                        </div>
+                        <div class="space-y-8">
+                            <div>
+                                <h4 class="text-[10px] font-black text-sky-600 uppercase tracking-widest mb-4">Manifestaciones Sistémicas y Renales Detalladas</h4>
+                                <ul id="list-clinica" class="grid grid-cols-1 gap-6 text-sm text-slate-700 leading-relaxed"></ul>
+                            </div>
+                            <div class="pt-6 border-t border-slate-100 grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Población / Factores de Riesgo</h4>
+                                    <p id="text-riesgo" class="text-sm text-slate-900 font-bold"></p>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-2xl">
+                                    <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Cinética Temporal</h4>
+                                    <p id="text-timing-detail" class="text-xs text-slate-600 italic"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Pathophysiology Module -->
+                    <section class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm border-l-8 border-l-sky-400">
+                        <div class="flex items-center mb-6">
+                            <span class="text-2xl mr-4 p-3 bg-sky-50 rounded-2xl">🧬</span>
+                            <h3 class="text-xl font-extrabold text-slate-800 uppercase tracking-tighter">Fisiopatología Molecular</h3>
+                        </div>
+                        <p id="text-fisiopatologia" class="text-sm text-slate-700 leading-relaxed"></p>
+                    </section>
+
+                    <!-- Paraclinical Module -->
+                    <section class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+                        <div class="flex items-center mb-8">
+                            <span class="text-2xl mr-4 p-3 bg-emerald-50 rounded-2xl">🔬</span>
+                            <h3 class="text-xl font-extrabold text-slate-800 uppercase tracking-tighter">Diagnóstico y Exámenes</h3>
+                        </div>
+                        <div class="grid md:grid-cols-5 gap-8">
+                            <div class="md:col-span-3">
+                                <h4 class="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-4">Evaluación de Laboratorio</h4>
+                                <ul id="list-examenes" class="space-y-4 text-sm text-slate-700"></ul>
+                            </div>
+                            <div class="md:col-span-2 bg-slate-900 rounded-3xl p-6 text-white self-start shadow-xl relative overflow-hidden">
+                                <h4 class="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-4">Pilar Diagnóstico</h4>
+                                <p id="text-diagnostico" class="text-sm font-semibold italic leading-snug"></p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Management Module -->
+                    <section class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm border-b-8 border-b-rose-500">
+                        <div class="flex items-center mb-8">
+                            <span class="text-2xl mr-4 p-3 bg-rose-50 rounded-2xl">💊</span>
+                            <h3 class="text-xl font-extrabold text-slate-800 uppercase tracking-tighter">Manejo Terapéutico</h3>
+                        </div>
+                        <ul id="list-manejo" class="space-y-4"></ul>
+                    </section>
+
+                </div>
+
+                <!-- Right Sidebar: Logic, Case and Pearls -->
+                <div class="space-y-8">
+                    
+                    <!-- Differentials -->
+                    <section class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+                        <div class="bg-slate-50 px-8 py-5 border-b border-slate-200">
+                            <h3 class="font-black text-slate-900 text-xs uppercase tracking-tighter flex items-center">
+                                <span class="mr-2">⚖️</span> Razonamiento Diferencial
+                            </h3>
+                        </div>
+                        <ul id="list-diferenciales" class="divide-y divide-slate-100"></ul>
+                    </section>
+
+                    <!-- Pearls Section -->
+                    <section class="pearl-card rounded-3xl p-6 border border-amber-100 shadow-sm">
+                        <div class="flex items-center mb-4 text-amber-800">
+                            <span class="text-lg mr-2">✨</span>
+                            <h3 class="font-black uppercase text-[10px] tracking-widest">Perlas Nefrológicas</h3>
+                        </div>
+                        <ul id="list-perlas" class="text-xs space-y-3 text-amber-900 font-medium"></ul>
+                    </section>
+
+                    <!-- History / Case Study -->
+                    <section class="case-card rounded-3xl p-8 text-white shadow-2xl relative">
+                        <div class="flex items-center mb-6 border-b border-white/20 pb-4">
+                            <span class="text-xl mr-3">📂</span>
+                            <h3 class="font-black uppercase text-[10px] tracking-widest">Historia Clínica Típica</h3>
+                        </div>
+                        <div id="text-caso" class="text-xs leading-relaxed font-medium opacity-95 space-y-4"></div>
+                    </section>
+
+                    <!-- Complications / Prognosis -->
+                    <section class="bg-slate-100 rounded-3xl p-6 border border-slate-200">
+                        <h3 class="font-black text-slate-800 text-[10px] uppercase tracking-widest mb-3 flex items-center">
+                            <span class="mr-2">🚩</span> Pronóstico y Complicaciones
+                        </h3>
+                        <p id="text-pronostico" class="text-[11px] text-slate-600 leading-relaxed"></p>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const pathologyData = {
+            'aki': {
+                name: 'Insuficiencia Renal Aguda',
+                timing: 'Agudo (Horas a Pocos Días)',
+                timingDetail: 'Cese abrupto de la tasa de filtrado glomerular (TFG), manifestado típicamente en menos de 48 horas post-insulto.',
+                fisiopatologia: '<b>Necrosis Tubular Aguda (NTA):</b> Descamación de células epiteliales tubulares que obstruyen la luz tubular, aumentando la presión intratubular y reduciendo el FG. La hipoperfusión activa el feedback tubuloglomerular mediado por la mácula densa, causando vasoconstricción de la arteriola aferente.',
+                clinica: [
+                    '<b>Dinámica del Gasto Urinario:</b> Evolución súbita hacia la <b>oliguria</b> (<400 ml/d) o <b>anuria</b> absoluta (<50 ml/d); signo de fallo funcional crítico o mecánico postrenal.',
+                    '<b>Expansión del Volumen Extracelular:</b> Congestión hídrica manifiesta por <b>edema maleolar fóvea (+)</b>, ingurgitación venosa yugular a 45° y riesgo inminente de edema agudo de pulmón (EAP).',
+                    '<b>Semiología Urémica:</b> Halitosis amoniacal (fetor urémico), náuseas de predominio matutino, anorexia severa y frote pericárdico por serositis urémica.',
+                    '<b>Neurotoxicidad Metabólica:</b> Oscilación desde letargia y confusión hasta <b>asterixis</b> (flapping tremor), mioclonías y convulsiones en estadios de azoemia grave.',
+                    '<b>Compensación de Kussmaul:</b> Respiración profunda y forzada indicativa de <b>acidosis metabólica</b> con anión gap elevado e hiperpotasemia secundaria.',
+                    '<b>Alteraciones Cardíacas:</b> Auscultación de un ritmo de galope S3 indicativo de sobrecarga ventricular izquierda aguda.'
+                ],
+                riesgo: 'Sepsis (distributivo), hipovolemia, fármacos nefrotóxicos (AINEs) y cirugía cardiovascular mayor.',
+                examenes: [
+                    '<b>Cinética de Azoados:</b> Incremento de Cr sérica ≥0.3 mg/dl o incremento relativo del 50%.',
+                    '<b>FENa:</b> <1% (funcional prerrenal); >2% (NTA con daño intrínseco tubular).',
+                    '<b>Sedimento:</b> Cilindros granulosos pigmentados ("café lodoso") patognomónicos.',
+                    '<b>Gasometría:</b> Acidosis metabólica severa e hiperpotasemia crítica.'
+                ],
+                diagnostico: 'Criterios <b>KDIGO</b>: Aumento de Cr ≥0.3 mg/dl en 48h o aumento ≥1.5x valor basal en 7 días.',
+                manejo: [
+                    'Optimización de la <b>volemia efectiva</b>: Fluidoterapia balanceada juiciosa o diuréticos de asa según estado.',
+                    'Tratamiento de la <b>Hiperpotasemia</b>: Estabilización de membrana (Calcio) y shifting (Insulina/Glucosa).',
+                    'Cese de insultos: Suspensión de IECA, ARA2, AINEs y ajuste de antibióticos.',
+                    '<b>TRR:</b> Aplicar ante criterios AEIOU refractarios.'
+                ],
+                perlas: [
+                    'La Cr sérica puede tardar hasta 24h en reflejar el daño tubular establecido.',
+                    'Ecografía renal mandatoria para descartar uropatía obstructiva en anuria súbita.',
+                    'FENa <1% puede presentarse en NTA si coexiste cirrosis o falla cardíaca.'
+                ],
+                pronostico: 'Riesgo de transición a CKD. La recuperación suele ocurrir entre 7 y 21 días.',
+                diferenciales: [
+                    ['IRA Prerrenal', 'Revierte en <48h con volumen; FENa <1%.'],
+                    ['NTA Isquémica', 'Falla estructural; sodium urinario elevado y cilindros.'],
+                    ['Nefritis Intersticial', 'Frecuente tras fármacos; se asocia a fiebre, rash y eosinofilia.'],
+                    ['Uropatía Obstructiva', 'Postrenal; hidronefrosis visible en ecografía.'],
+                    ['GN Rápidamente Progresiva', 'Etiología autoinmune con deterioro en días y sedimento nefrítico.']
+                ],
+                caso: `<p><b>Narrativa:</b> Varón de 76 años, DM2, ingresado por peritonitis fecal. Segundo día post-op.</p><p><b>Presentación:</b> Diuresis de 30 ml en 12h. Somnoliento, ingurgitación yugular marcada y estertores bi-basales. TA 90/60 mmHg, FC 115 lpm.</p>`
+            },
+            'iga': {
+                name: 'Nefropatía por IgA',
+                timing: 'Sinfaringítica (<48h)',
+                timingDetail: 'La hematuria macroscópica aparece sincrónicamente con el inicio del cuadro infeccioso respiratorio.',
+                fisiopatologia: '<b>Teoría de los 4 impactos:</b> 1. Producción de IgA1 deficiente en galactosa. 2. Producción de anticuerpos IgG anti-IgA1. 3. Formación de complejos inmunes. 4. Depósito mesangial, activando el complemento y la proliferación celular.',
+                clinica: [
+                    '<b>Hematuria Macroscópica Recurrente:</b> Emisión de orina color "té oscuro" o "coca-cola" que coincide temporalmente con amigdalitis o gastroenteritis virales.',
+                    '<b>Dolor Lumbar Bilateral Sordo:</b> Sensación de plenitud o pesadez en los flancos que se presenta exclusivamente durante la hematuria macro, por distensión capsular.',
+                    '<b>Microhematuria Persistente:</b> Hallazgo constante de <b>eritrocitos dismórficos</b> (>30%) y acantocitos en el sedimento urinario entre los brotes.',
+                    '<b>Fenotipo de Progresión:</b> Desarrollo insidioso de hipertensión arterial y proteinuria progresiva (>1g/día), marcadores de esclerosis glomerular.',
+                    '<b>Ausencia de Latencia:</b> A diferencia de la GNPE, no existe periodo libre de síntomas tras la infección faríngea.',
+                    '<b>Síntomas Sistémicos Ausentes:</b> El paciente suele estar en buen estado general, sin edemas ni rash cutáneo (a diferencia de la vasculitis IgA).'
+                ],
+                riesgo: 'Varones jóvenes (15-30 años), etnia asiática y portadores de cuadros respiratorios recurrentes.',
+                examenes: [
+                    '<b>Complemento:</b> Niveles de <b>C3 y C4 Normales</b>.',
+                    '<b>IgA Sérica:</b> Elevada en el 50% de los casos (orientativo).',
+                    '<b>Sedimento:</b> Acantocitos y cilindros hemáticos durante brotes.',
+                    '<b>IF:</b> Depósitos mesangiales granulares de IgA.'
+                ],
+                diagnostico: 'Definitivo por biopsia renal: Proliferación mesangial con depósitos dominantes de IgA en la IF.',
+                manejo: [
+                    'Control de TA: Meta <125/75 mmHg con bloqueo del SRAA (<b>IECA o ARA-II</b>).',
+                    '<b>Corticosteroides</b>: Si proteinuria >1 g/día a pesar de manejo optimizado.',
+                    'Optimización Dietética: Restricción de sodio y control proteico moderado.',
+                    'Inmunosupresión: En variantes extracapilares con crecientes celulares.'
+                ],
+                perlas: [
+                    'Es la glomerulonefritis primaria más prevalente en el mundo.',
+                    'A diferencia de la postestreptocócica, la hematuria reaparece con cada resfriado.',
+                    'La remisión espontánea de la hematuria macro suele ocurrir en <7 días.'
+                ],
+                pronostico: '25-30% evolucionan a IRC terminal en un periodo de 20 años.',
+                diferenciales: [
+                    ['GN Postestreptocócica', 'Latencia 1-3 semanas; C3 disminuido.'],
+                    ['Vasculitis por IgA', 'Púrpura palpable, artralgias y dolor abdominal.'],
+                    ['Síndrome de Alport', 'Hereditario; asocia hipoacusia y alteraciones oculares.'],
+                    ['MB Delgada', 'Hematuria familiar microscópica benigna sin proteinuria.'],
+                    ['Urolitiasis', 'Hematuria dolorosa pero no dismórfica; presencia de cálculos.']
+                ],
+                caso: `<p><b>Narrativa:</b> Universitario de 21 años consulta por orina roja oscura ayer. Menciona que inició ayer con fiebre y dolor de garganta intenso.</p><p><b>Examen:</b> TA 142/90 mmHg. Orofaringe congestiva con placas. No edemas. Malestar lumbar sordo bilateral.</p>`
+            },
+            'lupus': {
+                name: 'Nefritis Lúpica',
+                timing: 'Subagudo / Crónico',
+                timingDetail: 'Manifestación de actividad visceral en el contexto de un brote sistémico de Lupus Eritematoso Sistémico (LES).',
+                fisiopatologia: 'Depósito de complejos inmunes en los compartimentos subendotelial (III/IV), mesangial (Clase I/II) o subepitelial (Clase V). Esto activa la vía clásica del complemento, atrayendo neutrófilos y causando daño tisular severo.',
+                clinica: [
+                    '<b>Síndrome Nefrótico-Nefrítico Mixto:</b> Edemas progresivos generalizados, hipertensión de novo y orina con espuma persistente o hematuria macroscópica.',
+                    '<b>Estigmas Sistémicos Activos:</b> Presencia simultánea de <b>rash malar</b> (alas de mariposa), fotosensibilidad, alopecia y poliartritis simétrica no erosiva.',
+                    '<b>Semiología de Serositis:</b> Al examen físico se puede detectar frote pleural o pericárdico, sugiriendo actividad multisistémica severa.',
+                    '<b>Sedimento Telescopado:</b> Hallazgo microscópico de cilindros hialinos, granulosos, hemáticos y células epiteliales en una sola muestra, reflejando inflamación glomerular masiva.',
+                    '<b>Aftas Orales:</b> Úlceras indoloras en paladar o mucosas, signo de actividad lúpica concomitante.',
+                    '<b>Fenómeno de Raynaud:</b> Isquemia digital trifásica que suele acompañar a los brotes de nefritis en pacientes lúpicas.'
+                ],
+                riesgo: 'Mujeres jóvenes en edad fértil, afrodescendientes e hispanas, y títulos altos de anti-dsDNA.',
+                examenes: [
+                    '<b>Complemento:</b> Hipocomplementemia severa (<b>C3 y C4 Bajos</b>).',
+                    '<b>Serología:</b> ANA (+) y Anti-dsDNA (+) altamente específicos.',
+                    '<b>EGO:</b> Proteinuria masiva y cilindros hemáticos activos.',
+                    '<b>Biopsia:</b> Mandatoria para definir la Clase (I a VI) según ISN/RPS.'
+                ],
+                diagnostico: 'Criterios de LES asociados a evidencia histológica de nefritis glomerular.',
+                manejo: [
+                    'Inducción (III/IV): <b>Micofenolato mofetilo</b> o Ciclofosfamida + pulsos de esteroides.',
+                    'Mantenimiento: Continuar con Micofenolato o Azatioprina.',
+                    'Base: <b>Hidroxicloroquina</b> obligatoria para prevención de daño orgánico.',
+                    'Protección renal: Bloqueo del SRAA y control lipídico estricto.'
+                ],
+                perlas: [
+                    'La Clase IV es la variante más agresiva y la que más rápido conduce a falla renal.',
+                    'El patrón "Full House" en IF es casi patognomónico del lupus.',
+                    'La remisión de la proteinuria es el mejor marcador de supervivencia renal.'
+                ],
+                pronostico: 'Depende de la clase histológica; formas proliferativas difusas con alto riesgo de IRC terminal.',
+                diferenciales: [
+                    ['GN Membranosa Primaria', 'Sin síntomas sistémicos y C3 normal.'],
+                    ['Vasculitis ANCA', 'Pauciinmune con compromiso pulmonar severo.'],
+                    ['Nefropatía Diabética', 'Historia DM de larga data; sedimento inactivo.'],
+                    ['Microangiopatía Trombótica', 'Presencia de esquistocitos y trombocitopenia.'],
+                    ['Preeclampsia', 'Hipertensión y proteinuria súbita en gestantes; C3 normal.']
+                ],
+                caso: `<p><b>Narrativa:</b> Mujer de 28 años, Lupus conocido. Acude por "cara hinchada" y zapatos apretados desde hace 2 semanas. Orina como detergente.</p><p><b>Examen:</b> TA 155/95. Rash malar. Edemas grado II con fóvea. Artralgias en manos.</p>`
+            },
+            'membranosa': {
+                name: 'GN Membranosa',
+                timing: 'Insidioso (Semanas / Meses)',
+                timingDetail: 'La proteinuria se acumula lentamente; el paciente consulta cuando el edema es ya muy evidente o generalizado.',
+                fisiopatologia: 'Autoanticuerpos (anti-PLA2R) se unen a antígenos en los podocitos. Se forman complejos inmunes subepiteliales que activan el complemento C5b-9, causando daño podocitario y proteinuria masiva.',
+                clinica: [
+                    '<b>Anasarca Progresivo:</b> Inicio larvado de edema periorbitario matutino que evoluciona a <b>edema pretibial vespertino</b>, ascitis, escroto globoso y derrame pleural.',
+                    '<b>Fenómeno de Trombofilia Renal:</b> Especial predisposición a la <b>trombosis de la vena renal</b>, manifestada por dolor lumbar súbito, hematuria macro y deterioro renal.',
+                    '<b>Semiología de Hipoalbuminemia:</b> Presencia de <b>uñas de Muehrcke</b> (bandas blancas horizontales) y piel seca descamativa por baja presión oncótica plasmática.',
+                    '<b>Orina Espumosa Patognomónica:</b> Proteinuria persistente de rango nefrótico (>3.5 g/24h).',
+                    '<b>Signos de Hiperlipidemia:</b> Xantelasmas palpebrales en casos de síndrome nefrótico crónico severo.',
+                    '<b>Auscultación Respiratoria:</b> Murmullo vesicular disminuido en bases secundario a derrames pleurales trasudativos.'
+                ],
+                riesgo: 'Adultos >40 años, neoplasias sólidas (colon, pulmón), VHB y AINEs.',
+                examenes: [
+                    '<b>Anti-PLA2R:</b> Positivos en el 70-80% de los casos idiopáticos.',
+                    '<b>Perfil Lipídico:</b> Hipercolesterolemia severa (>300 mg/dL).',
+                    '<b>Albúmina:</b> Niveles plasmáticos marcadamente bajos (<2.5 g/dL).',
+                    '<b>Biopsia:</b> "Spikes" o púas subepiteliales en la membrana basal.'
+                ],
+                diagnostico: 'Histología compatible o positividad para Anti-PLA2R en contexto de síndrome nefrótico.',
+                manejo: [
+                    'Protección: Bloqueo máximo del SRAA con <b>IECA/ARA-II</b>.',
+                    'Inmunosupresión: Rituximab (primera línea) o esquema de Ponticelli.',
+                    'Anticoagulación profiláctica: Si albúmina sérica <2.0-2.5 g/dL.',
+                    'Soporte: Estatinas para el control lipídico y diuréticos juiciosos.'
+                ],
+                perlas: [
+                    'Cribado de cáncer mandatorio en pacientes >60 años.',
+                    'Es la glomerulopatía nefrótica con mayor riesgo tromboembólico.',
+                    'Un tercio de los pacientes presenta remisión espontánea.'
+                ],
+                pronostico: '1/3 remite, 1/3 proteinuria persistente, 1/3 IRC terminal.',
+                diferenciales: [
+                    ['Enfermedad de Cambios Mínimos', 'Causa principal en niños; inicio súbito post-infección.'],
+                    ['GE Focal y Segmentaria', 'Más común en afrodescendientes y VIH; esclerosis segmentaria.'],
+                    ['Amiloidosis Renal', 'Depósitos Rojo Congo (+); riñones aumentados de tamaño.'],
+                    ['Nefropatía Diabética', 'Historia DM >15 años; retinopatía asociada.'],
+                    ['Mieloma Múltiple', 'Proteinuria de cadenas ligeras y lesiones líticas óseas.']
+                ],
+                caso: `<p><b>Narrativa:</b> Varón de 55 años, contador. Nota aumento progresivo de volumen en piernas que le dificulta calzarse desde hace un mes.</p><p><b>Examen:</b> TA 132/82. Anasarca (fóvea grado III). Uñas con bandas blancas. Matidez desplazable en flancos.</p>`
+            },
+            'psgn': {
+                name: 'GN Postestreptocócica',
+                timing: 'Diferido (1 a 3 Semanas)',
+                timingDetail: 'Periodo de latencia obligatorio tras la infección por Streptococcus pyogenes del grupo A.',
+                fisiopatologia: 'Hipersensibilidad tipo III. Antígenos nefritogénicos depositados en glomérulo activan la vía alternativa del complemento. Recluta neutrófilos, causando proliferación endocapilar difusa e inflamación aguda.',
+                clinica: [
+                    '<b>Tríada Nefrítica Aguda:</b> Inicio súbito de <b>hematuria macroscópica</b>, edema e hipertensión arterial tras el periodo de latencia post-infeccioso.',
+                    '<b>Hematuria "Color Coca-Cola":</b> Emisión de orina oscura (lavado de carne), no dolorosa y cargada de cilindros hemáticos.',
+                    '<b>Edema Periorbitario Matutino:</b> Signo blando palpebral en niños al despertar, que se atenúa parcialmente con la bipedestación durante el día.',
+                    '<b>Oliguria Transitoria:</b> Caída brusca del filtrado glomerular por inflamación endocapilar severa que suele durar de 24 a 72 horas.',
+                    '<b>Encefalopatía Hipertensiva:</b> En casos pediátricos severos se presenta cefalea intensa, visión borrosa o convulsiones por hipertensión aguda.',
+                    '<b>Signos de Congestión Pulmonar:</b> Tos o disnea paroxística si la sobrecarga hídrica es severa.'
+                ],
+                riesgo: 'Niños (2-12 años), antecedentes de impétigo ("llagas mielicéricas") o faringitis purulenta.',
+                examenes: [
+                    '<b>Complemento:</b> Hipocomplementemia <b>C3</b> marcada (se normaliza en 8 semanas).',
+                    '<b>Marcadores:</b> ASLO o Anti-DNasa B marcadamente elevados.',
+                    '<b>Sedimento:</b> Hematuria dismórfica y abundantes cilindros hemáticos.',
+                    '<b>ME:</b> Jorobas subepiteliales características ("humps").'
+                ],
+                diagnostico: 'Clínica nefrítica típica con antecedente estreptocócico y hipocomplementemia C3 transitoria.',
+                manejo: [
+                    'Soporte: <b>Restricción estricta de sodio y líquidos</b>.',
+                    'Diuréticos: Furosemida para revertir la sobrecarga hídrica y la HTA.',
+                    'Antibioterapia: Solo indicada para erradicar el foco estreptocócico residual.',
+                    'Monitoreo: Control semanal hasta normalización de TA y complemento.'
+                ],
+                perlas: [
+                    'C4 normal indica activación de la vía alternativa del complemento.',
+                    'Es excepcional que un paciente pediátrico recurra.',
+                    'La microhematuria puede persistir hasta un año sin enfermedad activa.'
+                ],
+                pronostico: 'Excelente en niños (>95% curación). Reservado en adultos.',
+                diferenciales: [
+                    ['Nefropatía por IgA', 'Sin latencia; niveles de C3 normales; recurrente.'],
+                    ['GN Membranoproliferativa', 'Hipocomplementemia persistente >8 semanas; curso crónico.'],
+                    ['Púrpura de Henoch-Schönlein', 'Artralgias y lesiones purpúricas en nalgas y piernas.'],
+                    ['Nefritis Lúpica', 'Compromiso sistémico y consumo de C4 concomitante.'],
+                    ['Endocarditis Bacteriana', 'Soplos cardíacos y fiebre de origen renal.']
+                ],
+                caso: `<p><b>Narrativa:</b> Niña de 7 años amaneció con ojos hinchados y orina oscura. Hace 3 semanas tuvo llagas con costra color miel en piernas.</p><p><b>Examen:</b> TA 135/92 mmHg. Edema palpebral severo. Corazón rítmico, pulmones limpios. Sin lesiones cutáneas activas.</p>`
+            },
+            'di': {
+                name: 'Diabetes Insípida',
+                timing: 'Súbito (Central) o Progresivo (Nefro)',
+                timingDetail: 'La forma central post-quirúrgica suele instaurarse en <12h; la nefrogénica por litio es gradual.',
+                fisiopatologia: 'Déficit de ADH (Central) o resistencia tubular (Nefrogénica). La ADH no inserta acuaporinas-2 en el túbulo colector, causando pérdida masiva de agua libre por la orina.',
+                clinica: [
+                    '<b>Poliuria Hipotónica Masiva:</b> Excreción de volúmenes ingentes (>3-20 L/día) de orina clara, incolora, con densidad urinaria cercana al agua.',
+                    '<b>Polidipsia Imperiosa y Selectiva:</b> Sed insaciable con marcada preferencia patológica por el <b>agua muy fría</b> con abundante hielo.',
+                    '<b>Nicturia Extenuante:</b> Interrupción constante del sueño (cada 30-60 min) por micciones masivas e incoercibles.',
+                    '<b>Semiología de Hipernatremia:</b> Sequedad extrema de lengua y mucosas, irritabilidad progresiva y pérdida brusca de peso.',
+                    '<b>Deterioro Cognitivo Osmótico:</b> Confusión y embotamiento neuronal por deshidratación neuronal secundaria al aumento de osmolaridad plasmática.',
+                    '<b>Inestabilidad Hemodinámica:</b> Taquicardia ortostática marcada en pacientes que no pueden compensar oralmente las pérdidas.'
+                ],
+                riesgo: 'Neurocirugía selar, trauma craneal, uso crónico de Litio o Hipercalcemia.',
+                examenes: [
+                    '<b>Sodio Plasmático:</b> Elevado (>145 mEq/L) en deprivación hídrica.',
+                    '<b>Osmolalidad Urinaria:</b> Inapropiadamente baja (<100 mOsm/kg).',
+                    '<b>Densidad:</b> <1.005 constante.',
+                    '<b>Test de Privación:</b> Fallo en concentración urinaria ante estímulo osmótico.'
+                ],
+                diagnostico: 'Incapacidad de concentrar orina + Prueba de Desmopresina (DDAVP) diferencial.',
+                manejo: [
+                    'DI Central: Terapia de reemplazo con <b>Desmopresina (DDAVP)</b>.',
+                    'DI Nefrogénica: Corregir causa base, dieta baja en solutos y tiazidas.',
+                    'Hidratación: Libre acceso al agua; si inconsciente, Dextrosa 5% IV.',
+                    'Monitoreo: Control horario estricto de diuresis y sodio.'
+                ],
+                perlas: [
+                    'Suspender "prueba de la sed" si el paciente pierde >3% de peso.',
+                    'La orina es tan transparente que parece agua del grifo.',
+                    'La vasopresinasa placentaria causa DI transitoria en embarazo.'
+                ],
+                pronostico: 'Bueno con hidratación. Riesgo de daño neurológico por hipernatremia aguda.',
+                diferenciales: [
+                    ['Polidipsia Primaria', 'Psicógena; concentra orina tras restricción; sodio normal-bajo.'],
+                    ['Diabetes Mellitus', 'Poliuria osmótica; orina densa con glucosuria.'],
+                    ['Diuresis por Diuréticos', 'Interrogatorio positivo; sodio urinario elevado.'],
+                    ['ERC Avanzada', 'Incapacidad de concentrar; densidad fija ~1.010.'],
+                    ['Hipercalcemia', 'Resistencia a ADH por altos niveles de calcio.']
+                ],
+                caso: `<p><b>Narrativa:</b> Mujer de 35 años, post-op de macroadenoma. Bebe agua compulsivamente y pide hielo picado.</p><p><b>Examen:</b> TA 110/70. Diuresis por sonda de 850 ml en la última hora. Orina transparente (bolsa colectora). Mucosas secas.</p>`
+            },
+            'siadh': {
+                name: 'SIADH',
+                timing: 'Agudo o Crónico',
+                timingDetail: 'Instauración aguda en trauma cerebral; curso crónico en neoplasias pulmonares.',
+                fisiopatologia: 'Secreción ectópica de ADH. Causa reabsorción excesiva de agua libre, diluyendo el sodio. El cuerpo compensa expansion de volumen aumentando natriuresis, manteniendo euvolemia clínica.',
+                clinica: [
+                    '<b>Hiponatremia Euvolémica Clásica:</b> El paciente <b>no presenta edemas periféricos</b> (no hay exceso de sodio) ni estigmas de deshidratación.',
+                    '<b>Neurotoxicidad Hipoosmolar:</b> Cefalea holocraneana, confusión desorientada y bradipsiquia secundaria a edema cerebral agudo.',
+                    '<b>Sintomatología Gastrointestinal:</b> Hiporexia, náuseas persistentes y vómitos, signos precoces de alteración del medio interno.',
+                    '<b>Fenotipo de Fragilidad en Ancianos:</b> Inestabilidad de la marcha y caídas frecuentes por déficit de atención en hiponatremias crónicas.',
+                    '<b>Evolución Crítica:</b> En descensos de Na+ <115 mEq/L, aparece estupor, convulsiones tónico-clónicas y riesgo de herniación cerebral.',
+                    '<b>Estado Psicotípico:</b> Irritabilidad y cambios bruscos de humor vinculados al edema de las células gliales.'
+                ],
+                riesgo: 'Cáncer microcítico de pulmón, ISRS, neumonía bacteriana y cirugía del SNC.',
+                examenes: [
+                    '<b>Sodio Plasmático:</b> <135 mEq/L con hipotonía plasmática.',
+                    '<b>Osmolalidad Urinaria:</b> Inapropiadamente alta (>100 mOsm/kg).',
+                    '<b>Na Urinario:</b> >40 mEq/L (natriuresis compensatoria).',
+                    '<b>Ácido Úrico:</b> Hipouricemia marcada por dilución.'
+                ],
+                diagnostico: 'Euvolemia clínica + Hiponatremia hipotónica + Orina concentrada (excluir Addison/Tiroides).',
+                manejo: [
+                    'Pilar: <b>Restricción de líquidos</b> (500-1000 ml/día) mandatoria.',
+                    'Solutos: Tabletas de sal o urea oral.',
+                    'Urgencia: <b>Salino 3%</b> con corrección muy lenta (<8 mEq/L/día).',
+                    'Vaptanes: Antagonistas del receptor V2 en casos sintomáticos crónicos.'
+                ],
+                perlas: [
+                    'Corrección rápida = <b>Mielinolisis Pontina</b> irreversible.',
+                    'Restricción hídrica ineficaz si osmolalidad urinaria >600 mOsm.',
+                    'Se diferencia del S. Perdedor de Sal por la volemia (el perdedor es hipovolémico).'
+                ],
+                pronostico: 'Depende de la causa base; reversible en fármacos, reservado en neoplasias.',
+                diferenciales: [
+                    ['Hiponatremia Hipovolémica', 'Taquicardia, hipotensión; responde a suero fisiológico.'],
+                    ['Insuficiencia Suprarrenal', 'Asocia hiperpotasemia e hiperpigmentación cutánea.'],
+                    ['Hipotiroidismo Severo', 'TSH elevada; piel fría y mixedema palpable.'],
+                    ['Polidipsia Psicógena', 'Osmolalidad urinaria extremadamente baja (<100 mOsm/kg).'],
+                    ['Potomanía de Cerveza', 'Baja ingesta de solutos que impide excretar agua.']
+                ],
+                caso: `<p><b>Narrativa:</b> Varón de 68 años, fumador, traído por "hablar incoherencias". Pérdida de weight 10kg en 3 meses y tos persistente.</p><p><b>Examen:</b> TA 125/80. Sin edemas. Mucosas hidratadas. Murmullo disminuido en base derecha.</p>`
+            },
+            'hiperpotasemia': {
+                name: 'Hiperpotasemia',
+                timing: 'Muy Agudo (Minutos / Horas)',
+                timingDetail: 'Letal en minutos por arritmias malignas si ocurre lisis celular masiva.',
+                fisiopatologia: 'Potasio elevado despolariza células excitables. En corazón, reduce velocidad de conducción y acorta periodo refractario, progresando a bloqueo y fibrilación ventricular.',
+                clinica: [
+                    '<b>Inestabilidad de la Membrana Miocárdica:</b> Palpitaciones síncronas con bradicardia rítmica severa y riesgo inminente de asistolia.',
+                    '<b>Parálisis Flácida Ascendente:</b> Debilidad muscular simétrica que inicia en miembros inferiores y progresa hacia el tronco (respiratorios).',
+                    '<b>Parestesias Peribucales:</b> Sensación de hormigueo en labios y yemas de los dedos como signo precoz de hiperexcitabilidad celular.',
+                    '<b>Semiología Gastrointestinal:</b> Íleo paralítico funcional manifestado por distensión abdominal y ausencia de ruidos hidroaéreos.',
+                    '<b>Fatiga Ventilatoria:</b> En niveles críticos (>8.0), el paciente presenta dificultad respiratoria extrema por claudicación diafragmática.',
+                    '<b>Reflejos Osteotendinosos:</b> Hiporreflexia o arreflexia franca que correlaciona con la severidad del bloqueo neuromuscular.'
+                ],
+                riesgo: 'ERC/IRA anúrica, IECA/ARA2/Espironolactona y lisis celular masiva.',
+                examenes: [
+                    '<b>K+ Sérico:</b> >5.5 mEq/L (confirmar ausencia de hemólisis).',
+                    '<b>ECG:</b> <b>Ondas T picudas</b>, PR largo, QRS ancho y desaparición de onda P.',
+                    '<b>Función Renal:</b> Creatinina elevada habitualmente.',
+                    '<b>Gasometría:</b> Evaluar acidosis que agrava el shifting del K.'
+                ],
+                diagnostico: 'Confirmación laboratorial de niveles >5.5 mEq/L con monitorización ECG inmediata.',
+                manejo: [
+                    '<b>Estabilización</b>: Gluconato de Calcio IV inmediato ante cambios ECG.',
+                    '<b>Shifting</b>: Insulina regular + Glucosa, Salbutamol o Bicarbonato.',
+                    '<b>Eliminación</b>: Diuréticos de asa (Furosemida), resinas o Hemodiálisis.',
+                    'Restricción absoluta de aportes y fármacos ahorradores.'
+                ],
+                perlas: [
+                    'El Calcio IV protege el corazón pero NO disminuye el potasio sérico.',
+                    'Ondas T picudas son simétricas y con base estrecha ("tienda de campaña").',
+                    'Torniquete prolongado = Pseudohiperpotasemia (error frecuente).'
+                ],
+                pronostico: 'Emergencia médica con riesgo vital inmediato. Excelente si se dializa o trata precozmente.',
+                diferenciales: [
+                    ['Pseudohiperpotasemia', 'Hemólisis in vitro; ECG normal; requiere repetición inmediata.'],
+                    ['Acidosis Metabólica', 'Redistribución transcelular de potasio sin exceso real.'],
+                    ['Lisis Celular Masiva', 'Elevación drástica de CPK, fósforo y ácido úrico.'],
+                    ['Hipoaldosteronismo', 'Asocia hiponatremia e hipotensión arterial.'],
+                    ['Iatrogenia', 'Bloqueadores del SRAA en pacientes con función renal limítrofe.']
+                ],
+                caso: `<p><b>Narrativa:</b> Varón de 65 años, ERC estadio 4. Acude por piernas pesadas como "plomo" y dificultad para levantarse desde hace 6h.</p><p><b>Examen:</b> TA 140/90, FC 48 lpm. Fuerza 2/5 proximal. ROT disminuidos. Abdomen distendido silente.</p>`
+            }
+        };
+
+        const navMenu = document.getElementById('nav-menu');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        function init() {
+            Object.entries(pathologyData).forEach(([key, d]) => {
+                const a = document.createElement('a');
+                a.href = "#";
+                a.className = "nav-item flex items-center px-6 py-4 text-[11px] font-black rounded-2xl mb-1 text-slate-500 hover:text-slate-800 transition-all uppercase tracking-tighter";
+                a.dataset.id = key;
+                a.innerHTML = d.name;
+                a.onclick = (e) => { e.preventDefault(); switchView(key); };
+                navMenu.appendChild(a);
+
+                const opt = document.createElement('option');
+                opt.value = key; opt.innerText = d.name;
+                mobileNav.appendChild(opt);
+            });
+            mobileNav.onchange = (e) => switchView(e.target.value);
+            switchView('aki');
+        }
+
+        function switchView(id) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+            mobileNav.value = id;
+            render(id);
+        }
+
+        function render(id) {
+            const d = pathologyData[id];
+            
+            document.getElementById('view-title').innerText = d.name;
+            document.getElementById('timing-container').innerHTML = `<span class="timing-badge bg-sky-100 text-sky-700 mr-2">⏱️ ${d.timing}</span><span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Protocolo Médico Especializado</span>`;
+            document.getElementById('text-timing-detail').innerText = d.timingDetail;
+            document.getElementById('text-fisiopatologia').innerHTML = d.fisiopatologia;
+            
+            document.getElementById('list-clinica').innerHTML = d.clinica.map(i => `<li class="flex items-start"><span class="text-sky-500 font-black mr-4 text-xl">•</span><span>${i}</span></li>`).join('');
+            document.getElementById('text-riesgo').innerText = d.riesgo;
+            document.getElementById('list-examenes').innerHTML = d.examenes.map(i => `<li class="flex items-start"><span class="w-2 h-2 bg-emerald-400 rounded-full mr-3 mt-1.5 shrink-0"></span><span>${i}</span></li>`).join('');
+            document.getElementById('text-diagnostico').innerHTML = d.diagnostico;
+            document.getElementById('list-manejo').innerHTML = d.manejo.map(i => `<li class="flex items-start p-5 bg-slate-50 rounded-2xl border border-slate-100 shadow-sm"><span class="bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded mr-4 mt-1">TX</span><span class="text-sm text-slate-700 font-bold">${i}</span></li>`).join('');
+            
+            document.getElementById('list-diferenciales').innerHTML = d.diferenciales.map(pair => `
+                <li class="p-6 hover:bg-slate-50 transition-colors">
+                    <div class="font-black text-[11px] text-slate-900 mb-2 flex justify-between items-center"><span>${pair[0]}</span><span class="text-[9px] px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-black uppercase">DIF</span></div>
+                    <p class="diff-detail italic font-medium">${pair[1]}</p>
+                </li>
+            `).join('');
+
+            document.getElementById('list-perlas').innerHTML = d.perlas.map(p => `<li>✨ ${p}</li>`).join('');
+            document.getElementById('text-caso').innerHTML = d.caso;
+            document.getElementById('text-pronostico').innerHTML = d.pronostico;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
